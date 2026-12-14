@@ -65,12 +65,15 @@ var e2eTier1PipelinePaths = []string{
 // Each entry must appear in e2eSmokePipelinePaths (see unit tests).
 var e2eDisconnectedPipelinePaths = []string{
 	"essential/component_with_pip_index_urls.yaml",
+	"essential/iris_pipeline_compiled.yaml",
 	"critical/flip_coin.yaml",
+	"critical/pipeline_with_artifact_upload_download.yaml",
+	"critical/parallel_for_after_dependency.yaml",
 }
 
 var (
-	e2eSmokePipelinePathSet = e2ePipelinePathSet(e2eSmokePipelinePaths)
-	e2eTier1PipelinePathSet = e2ePipelinePathSet(e2eTier1PipelinePaths)
+	e2eSmokePipelinePathSet     = e2ePipelinePathSet(e2eSmokePipelinePaths)
+	e2eTier1PipelinePathSet     = e2ePipelinePathSet(e2eTier1PipelinePaths)
 	e2eMultiUserCriticalPathSet = e2eCriticalSubsetPathSet(e2eSmokePipelinePaths, e2eTier1PipelinePaths)
 )
 
