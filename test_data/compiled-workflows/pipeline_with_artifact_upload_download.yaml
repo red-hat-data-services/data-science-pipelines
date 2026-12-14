@@ -5,42 +5,47 @@ metadata:
 spec:
   arguments:
     parameters:
-    - name: components-9881acc01330f69427ffe30acddda484b63239f267d7036beb6070353fda316b
-      value: '{"executorLabel":"exec-download-dataset-and-upload-as-artifact","inputDefinitions":{"parameters":{"dataset_name":{"parameterType":"STRING"},"dataset_repo":{"parameterType":"STRING"}}},"outputDefinitions":{"artifacts":{"output_dataset":{"artifactType":{"schemaTitle":"system.Dataset","schemaVersion":"0.0.1"}}}}}'
-    - name: implementations-9881acc01330f69427ffe30acddda484b63239f267d7036beb6070353fda316b
+    - name: kubernetes-comp-download-dataset-and-upload-as-artifact
+      value: '{"configMapAsEnv":[{"configMapName":"ds-pipeline-custom-env-vars","configMapNameParameter":{"runtimeValue":{"constant":"ds-pipeline-custom-env-vars"}},"keyToEnv":[{"configMapKey":"pip_index_url","envVar":"PIP_INDEX_URL"},{"configMapKey":"pip_trusted_host","envVar":"PIP_TRUSTED_HOST"}],"optional":false}]}'
+    - name: components-2724645798c983b3e16a64f1f868c215eb6b25e1b0265e6dc60a5e694a2b5a5f
+      value: '{"executorLabel":"exec-download-dataset-and-upload-as-artifact","outputDefinitions":{"artifacts":{"output_dataset":{"artifactType":{"schemaTitle":"system.Dataset","schemaVersion":"0.0.1"}}}}}'
+    - name: implementations-2724645798c983b3e16a64f1f868c215eb6b25e1b0265e6dc60a5e694a2b5a5f
       value: '{"args":["--executor_input","{{$}}","--function_to_execute","download_dataset_and_upload_as_artifact"],"command":["sh","-c","\nif
         ! [ -x \"$(command -v pip)\" ]; then\n    python3 -m ensurepip || python3
         -m ensurepip --user || apt-get install python3-pip\nfi\n\nPIP_DISABLE_PIP_VERSION_CHECK=1
-        python3 -m pip install --quiet --no-warn-script-location ''datasets==4.0.0''  \u0026\u0026  python3
-        -m pip install --quiet --no-warn-script-location ''kfp==2.14.3'' ''--no-deps''
+        python3 -m pip install --quiet --no-warn-script-location ''kfp==2.15.2'' ''--no-deps''
         ''typing-extensions\u003e=3.7.4,\u003c5; python_version\u003c\"3.9\"'' \u0026\u0026
         \"$0\" \"$@\"\n","sh","-ec","program_path=$(mktemp -d)\n\nprintf \"%s\" \"$0\"
         \u003e \"$program_path/ephemeral_component.py\"\n_KFP_RUNTIME=true python3
         -m kfp.dsl.executor_main                         --component_module_path                         \"$program_path/ephemeral_component.py\"                         \"$@\"\n","\nimport
         kfp\nfrom kfp import dsl\nfrom kfp.dsl import *\nfrom typing import *\n\ndef
-        download_dataset_and_upload_as_artifact(dataset_repo: str, dataset_name: str,
-        output_dataset: Output[Dataset]):\n    from datasets import load_dataset\n    #
-        Load data set from hugging face\n    ds = load_dataset(dataset_repo, dataset_name)\n    print(\"Downloaded
-        Hugging Face data\")\n    print(f\"Now saving to {output_dataset.path}\")\n    ds.save_to_disk(output_dataset.path)\n    print(f\"Saved
-        to {output_dataset.path}\")\n\n"],"image":"python:3.11"}'
-    - name: components-c020e8bb66a4c390268500295dd49b3f2dcf34bea30556dd91446c1696154c08
+        download_dataset_and_upload_as_artifact(output_dataset: Output[Dataset]):\n    \"\"\"Write
+        a small CSV dataset and upload it as an artifact.\"\"\"\n    data = (\n        \"sepal_length,sepal_width,petal_length,petal_width,label\\n\"\n        \"5.1,3.5,1.4,0.2,Iris-setosa\\n\"\n        \"4.9,3.0,1.4,0.2,Iris-setosa\\n\"\n        \"7.0,3.2,4.7,1.4,Iris-versicolor\\n\"\n        \"6.3,3.3,6.0,2.5,Iris-virginica\\n\"\n    )\n    with
+        open(output_dataset.path, \"w\") as f:\n        f.write(data)\n    print(f\"Saved
+        dataset to {output_dataset.path}\")\n\n"],"image":"python:3.11"}'
+    - name: kubernetes-comp-print-dataset-info
+      value: '{"configMapAsEnv":[{"configMapName":"ds-pipeline-custom-env-vars","configMapNameParameter":{"runtimeValue":{"constant":"ds-pipeline-custom-env-vars"}},"keyToEnv":[{"configMapKey":"pip_index_url","envVar":"PIP_INDEX_URL"},{"configMapKey":"pip_trusted_host","envVar":"PIP_TRUSTED_HOST"}],"optional":false}]}'
+    - name: components-70d8cb35bbd58cac645ab7aae60c801638e877ef4359c321d93740901808d0a7
       value: '{"executorLabel":"exec-print-dataset-info","inputDefinitions":{"artifacts":{"dataset":{"artifactType":{"schemaTitle":"system.Dataset","schemaVersion":"0.0.1"}}}}}'
-    - name: implementations-c020e8bb66a4c390268500295dd49b3f2dcf34bea30556dd91446c1696154c08
+    - name: implementations-70d8cb35bbd58cac645ab7aae60c801638e877ef4359c321d93740901808d0a7
       value: '{"args":["--executor_input","{{$}}","--function_to_execute","print_dataset_info"],"command":["sh","-c","\nif
         ! [ -x \"$(command -v pip)\" ]; then\n    python3 -m ensurepip || python3
         -m ensurepip --user || apt-get install python3-pip\nfi\n\nPIP_DISABLE_PIP_VERSION_CHECK=1
-        python3 -m pip install --quiet --no-warn-script-location ''kfp==2.14.3'' ''--no-deps''
+        python3 -m pip install --quiet --no-warn-script-location ''kfp==2.15.2'' ''--no-deps''
         ''typing-extensions\u003e=3.7.4,\u003c5; python_version\u003c\"3.9\"'' \u0026\u0026
         \"$0\" \"$@\"\n","sh","-ec","program_path=$(mktemp -d)\n\nprintf \"%s\" \"$0\"
         \u003e \"$program_path/ephemeral_component.py\"\n_KFP_RUNTIME=true python3
         -m kfp.dsl.executor_main                         --component_module_path                         \"$program_path/ephemeral_component.py\"                         \"$@\"\n","\nimport
         kfp\nfrom kfp import dsl\nfrom kfp.dsl import *\nfrom typing import *\n\ndef
-        print_dataset_info(dataset: Dataset):\n    print(''Information about the artifact'')\n    print(''Name:'',
-        dataset.name)\n    print(''URI:'', dataset.uri)\n    assert \"download-dataset-and-upload-as-artifact\"
-        in dataset.uri, \"The URI of the downloaded artifact does not match the expected
-        function''s name that generated it\"\n\n"],"image":"python:3.11"}'
+        print_dataset_info(dataset: Input[Dataset]):\n    print(''Information about
+        the artifact'')\n    print(''Name:'', dataset.name)\n    print(''URI:'', dataset.uri)\n    with
+        open(dataset.path) as f:\n        content = f.read()\n    assert \"Iris-setosa\"
+        in content, \"The downloaded artifact content does not match the expected
+        dataset\"\n    assert \"download-dataset-and-upload-as-artifact\" in dataset.uri,
+        \"The URI of the downloaded artifact does not match the expected function''s
+        name that generated it\"\n\n"],"image":"python:3.11"}'
     - name: components-root
-      value: '{"dag":{"tasks":{"download-dataset-and-upload-as-artifact":{"cachingOptions":{"enableCache":true},"componentRef":{"name":"comp-download-dataset-and-upload-as-artifact"},"inputs":{"parameters":{"dataset_name":{"componentInputParameter":"dataset_name"},"dataset_repo":{"componentInputParameter":"dataset_repo"}}},"taskInfo":{"name":"download-dataset-and-upload-as-artifact"}},"print-dataset-info":{"cachingOptions":{"enableCache":true},"componentRef":{"name":"comp-print-dataset-info"},"dependentTasks":["download-dataset-and-upload-as-artifact"],"inputs":{"artifacts":{"dataset":{"taskOutputArtifact":{"outputArtifactKey":"output_dataset","producerTask":"download-dataset-and-upload-as-artifact"}}}},"taskInfo":{"name":"print-dataset-info"}}}},"inputDefinitions":{"parameters":{"dataset_name":{"defaultValue":"","isOptional":true,"parameterType":"STRING"},"dataset_repo":{"defaultValue":"google/frames-benchmark","isOptional":true,"parameterType":"STRING"}}}}'
+      value: '{"dag":{"tasks":{"download-dataset-and-upload-as-artifact":{"cachingOptions":{"enableCache":true},"componentRef":{"name":"comp-download-dataset-and-upload-as-artifact"},"taskInfo":{"name":"download-dataset-and-upload-as-artifact"}},"print-dataset-info":{"cachingOptions":{"enableCache":true},"componentRef":{"name":"comp-print-dataset-info"},"dependentTasks":["download-dataset-and-upload-as-artifact"],"inputs":{"artifacts":{"dataset":{"taskOutputArtifact":{"outputArtifactKey":"output_dataset","producerTask":"download-dataset-and-upload-as-artifact"}}}},"taskInfo":{"name":"print-dataset-info"}}}}}'
   entrypoint: entrypoint
   podMetadata:
     annotations:
@@ -282,15 +287,17 @@ spec:
       - arguments:
           parameters:
           - name: component
-            value: '{{workflow.parameters.components-9881acc01330f69427ffe30acddda484b63239f267d7036beb6070353fda316b}}'
+            value: '{{workflow.parameters.components-2724645798c983b3e16a64f1f868c215eb6b25e1b0265e6dc60a5e694a2b5a5f}}'
           - name: task
-            value: '{"cachingOptions":{"enableCache":true},"componentRef":{"name":"comp-download-dataset-and-upload-as-artifact"},"inputs":{"parameters":{"dataset_name":{"componentInputParameter":"dataset_name"},"dataset_repo":{"componentInputParameter":"dataset_repo"}}},"taskInfo":{"name":"download-dataset-and-upload-as-artifact"}}'
+            value: '{"cachingOptions":{"enableCache":true},"componentRef":{"name":"comp-download-dataset-and-upload-as-artifact"},"taskInfo":{"name":"download-dataset-and-upload-as-artifact"}}'
           - name: container
-            value: '{{workflow.parameters.implementations-9881acc01330f69427ffe30acddda484b63239f267d7036beb6070353fda316b}}'
+            value: '{{workflow.parameters.implementations-2724645798c983b3e16a64f1f868c215eb6b25e1b0265e6dc60a5e694a2b5a5f}}'
           - name: task-name
             value: download-dataset-and-upload-as-artifact
           - name: parent-dag-id
             value: '{{inputs.parameters.parent-dag-id}}'
+          - name: kubernetes-config
+            value: '{{workflow.parameters.kubernetes-comp-download-dataset-and-upload-as-artifact}}'
         name: download-dataset-and-upload-as-artifact-driver
         template: system-container-driver
       - arguments:
@@ -306,15 +313,17 @@ spec:
       - arguments:
           parameters:
           - name: component
-            value: '{{workflow.parameters.components-c020e8bb66a4c390268500295dd49b3f2dcf34bea30556dd91446c1696154c08}}'
+            value: '{{workflow.parameters.components-70d8cb35bbd58cac645ab7aae60c801638e877ef4359c321d93740901808d0a7}}'
           - name: task
             value: '{"cachingOptions":{"enableCache":true},"componentRef":{"name":"comp-print-dataset-info"},"dependentTasks":["download-dataset-and-upload-as-artifact"],"inputs":{"artifacts":{"dataset":{"taskOutputArtifact":{"outputArtifactKey":"output_dataset","producerTask":"download-dataset-and-upload-as-artifact"}}}},"taskInfo":{"name":"print-dataset-info"}}'
           - name: container
-            value: '{{workflow.parameters.implementations-c020e8bb66a4c390268500295dd49b3f2dcf34bea30556dd91446c1696154c08}}'
+            value: '{{workflow.parameters.implementations-70d8cb35bbd58cac645ab7aae60c801638e877ef4359c321d93740901808d0a7}}'
           - name: task-name
             value: print-dataset-info
           - name: parent-dag-id
             value: '{{inputs.parameters.parent-dag-id}}'
+          - name: kubernetes-config
+            value: '{{workflow.parameters.kubernetes-comp-print-dataset-info}}'
         depends: download-dataset-and-upload-as-artifact.Succeeded
         name: print-dataset-info-driver
         template: system-container-driver
@@ -443,7 +452,7 @@ spec:
           - name: component
             value: '{{workflow.parameters.components-root}}'
           - name: runtime-config
-            value: '{"parameterValues":{"dataset_name":"","dataset_repo":"google/frames-benchmark"}}'
+            value: '{}'
           - name: driver-type
             value: ROOT_DAG
         name: root-driver

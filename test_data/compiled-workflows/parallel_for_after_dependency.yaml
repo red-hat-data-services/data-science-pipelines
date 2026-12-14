@@ -5,13 +5,15 @@ metadata:
 spec:
   arguments:
     parameters:
-    - name: components-968dd0fe10602246a7925b6c93838c43ef3e0773013d8f5c8cc15c5d7c6e1179
+    - name: kubernetes-comp-print-op
+      value: '{"configMapAsEnv":[{"configMapName":"ds-pipeline-custom-env-vars","configMapNameParameter":{"runtimeValue":{"constant":"ds-pipeline-custom-env-vars"}},"keyToEnv":[{"configMapKey":"pip_index_url","envVar":"PIP_INDEX_URL"},{"configMapKey":"pip_trusted_host","envVar":"PIP_TRUSTED_HOST"}],"optional":false}]}'
+    - name: components-473c07a16e2d6969d27c211db9951d1fb47ac6601b0973de26fe6085e68613c3
       value: '{"executorLabel":"exec-print-op","inputDefinitions":{"parameters":{"message":{"parameterType":"STRING"}}},"outputDefinitions":{"parameters":{"Output":{"parameterType":"STRING"}}}}'
-    - name: implementations-968dd0fe10602246a7925b6c93838c43ef3e0773013d8f5c8cc15c5d7c6e1179
+    - name: implementations-473c07a16e2d6969d27c211db9951d1fb47ac6601b0973de26fe6085e68613c3
       value: '{"args":["--executor_input","{{$}}","--function_to_execute","print_op"],"command":["sh","-c","\nif
         ! [ -x \"$(command -v pip)\" ]; then\n    python3 -m ensurepip || python3
         -m ensurepip --user || apt-get install python3-pip\nfi\n\nPIP_DISABLE_PIP_VERSION_CHECK=1
-        python3 -m pip install --quiet --no-warn-script-location ''kfp==2.14.3'' ''--no-deps''
+        python3 -m pip install --quiet --no-warn-script-location ''kfp==2.15.2'' ''--no-deps''
         ''typing-extensions\u003e=3.7.4,\u003c5; python_version\u003c\"3.9\"'' \u0026\u0026
         \"$0\" \"$@\"\n","sh","-ec","program_path=$(mktemp -d)\n\nprintf \"%s\" \"$0\"
         \u003e \"$program_path/ephemeral_component.py\"\n_KFP_RUNTIME=true python3
@@ -20,6 +22,10 @@ spec:
         print_op(message: str) -\u003e str:\n    print(message)\n    return message\n\n"],"image":"python:3.11"}'
     - name: components-comp-for-loop-2
       value: '{"dag":{"tasks":{"print-op":{"cachingOptions":{"enableCache":true},"componentRef":{"name":"comp-print-op"},"inputs":{"parameters":{"message":{"runtimeValue":{"constant":"foo"}}}},"taskInfo":{"name":"print-op"}}}},"inputDefinitions":{"parameters":{"pipelinechannel--loop-item-param-1":{"parameterType":"NUMBER_INTEGER"}}}}'
+    - name: kubernetes-comp-print-op-2
+      value: '{"configMapAsEnv":[{"configMapName":"ds-pipeline-custom-env-vars","configMapNameParameter":{"runtimeValue":{"constant":"ds-pipeline-custom-env-vars"}},"keyToEnv":[{"configMapKey":"pip_index_url","envVar":"PIP_INDEX_URL"},{"configMapKey":"pip_trusted_host","envVar":"PIP_TRUSTED_HOST"}],"optional":false}]}'
+    - name: kubernetes-comp-print-op-3
+      value: '{"configMapAsEnv":[{"configMapName":"ds-pipeline-custom-env-vars","configMapNameParameter":{"runtimeValue":{"constant":"ds-pipeline-custom-env-vars"}},"keyToEnv":[{"configMapKey":"pip_index_url","envVar":"PIP_INDEX_URL"},{"configMapKey":"pip_trusted_host","envVar":"PIP_TRUSTED_HOST"}],"optional":false}]}'
     - name: components-root
       value: '{"dag":{"tasks":{"for-loop-2":{"componentRef":{"name":"comp-for-loop-2"},"parameterIterator":{"itemInput":"pipelinechannel--loop-item-param-1","items":{"raw":"[1,
         2, 3]"}},"taskInfo":{"name":"for-loop-2"}},"print-op-2":{"cachingOptions":{"enableCache":true},"componentRef":{"name":"comp-print-op-2"},"dependentTasks":["for-loop-2"],"inputs":{"parameters":{"message":{"runtimeValue":{"constant":"bar"}}}},"taskInfo":{"name":"print-op-2"}},"print-op-3":{"cachingOptions":{"enableCache":true},"componentRef":{"name":"comp-print-op-3"},"dependentTasks":["for-loop-2"],"inputs":{"parameters":{"message":{"runtimeValue":{"constant":"baz"}}}},"taskInfo":{"name":"print-op-3"}}}}}'
@@ -264,15 +270,17 @@ spec:
       - arguments:
           parameters:
           - name: component
-            value: '{{workflow.parameters.components-968dd0fe10602246a7925b6c93838c43ef3e0773013d8f5c8cc15c5d7c6e1179}}'
+            value: '{{workflow.parameters.components-473c07a16e2d6969d27c211db9951d1fb47ac6601b0973de26fe6085e68613c3}}'
           - name: task
             value: '{"cachingOptions":{"enableCache":true},"componentRef":{"name":"comp-print-op"},"inputs":{"parameters":{"message":{"runtimeValue":{"constant":"foo"}}}},"taskInfo":{"name":"print-op"}}'
           - name: container
-            value: '{{workflow.parameters.implementations-968dd0fe10602246a7925b6c93838c43ef3e0773013d8f5c8cc15c5d7c6e1179}}'
+            value: '{{workflow.parameters.implementations-473c07a16e2d6969d27c211db9951d1fb47ac6601b0973de26fe6085e68613c3}}'
           - name: task-name
             value: print-op
           - name: parent-dag-id
             value: '{{inputs.parameters.parent-dag-id}}'
+          - name: kubernetes-config
+            value: '{{workflow.parameters.kubernetes-comp-print-op}}'
         name: print-op-driver
         template: system-container-driver
       - arguments:
@@ -469,15 +477,17 @@ spec:
       - arguments:
           parameters:
           - name: component
-            value: '{{workflow.parameters.components-968dd0fe10602246a7925b6c93838c43ef3e0773013d8f5c8cc15c5d7c6e1179}}'
+            value: '{{workflow.parameters.components-473c07a16e2d6969d27c211db9951d1fb47ac6601b0973de26fe6085e68613c3}}'
           - name: task
             value: '{"cachingOptions":{"enableCache":true},"componentRef":{"name":"comp-print-op-2"},"dependentTasks":["for-loop-2"],"inputs":{"parameters":{"message":{"runtimeValue":{"constant":"bar"}}}},"taskInfo":{"name":"print-op-2"}}'
           - name: container
-            value: '{{workflow.parameters.implementations-968dd0fe10602246a7925b6c93838c43ef3e0773013d8f5c8cc15c5d7c6e1179}}'
+            value: '{{workflow.parameters.implementations-473c07a16e2d6969d27c211db9951d1fb47ac6601b0973de26fe6085e68613c3}}'
           - name: task-name
             value: print-op-2
           - name: parent-dag-id
             value: '{{inputs.parameters.parent-dag-id}}'
+          - name: kubernetes-config
+            value: '{{workflow.parameters.kubernetes-comp-print-op-2}}'
         depends: for-loop-2.Succeeded
         name: print-op-2-driver
         template: system-container-driver
@@ -494,15 +504,17 @@ spec:
       - arguments:
           parameters:
           - name: component
-            value: '{{workflow.parameters.components-968dd0fe10602246a7925b6c93838c43ef3e0773013d8f5c8cc15c5d7c6e1179}}'
+            value: '{{workflow.parameters.components-473c07a16e2d6969d27c211db9951d1fb47ac6601b0973de26fe6085e68613c3}}'
           - name: task
             value: '{"cachingOptions":{"enableCache":true},"componentRef":{"name":"comp-print-op-3"},"dependentTasks":["for-loop-2"],"inputs":{"parameters":{"message":{"runtimeValue":{"constant":"baz"}}}},"taskInfo":{"name":"print-op-3"}}'
           - name: container
-            value: '{{workflow.parameters.implementations-968dd0fe10602246a7925b6c93838c43ef3e0773013d8f5c8cc15c5d7c6e1179}}'
+            value: '{{workflow.parameters.implementations-473c07a16e2d6969d27c211db9951d1fb47ac6601b0973de26fe6085e68613c3}}'
           - name: task-name
             value: print-op-3
           - name: parent-dag-id
             value: '{{inputs.parameters.parent-dag-id}}'
+          - name: kubernetes-config
+            value: '{{workflow.parameters.kubernetes-comp-print-op-3}}'
         depends: for-loop-2.Succeeded
         name: print-op-3-driver
         template: system-container-driver

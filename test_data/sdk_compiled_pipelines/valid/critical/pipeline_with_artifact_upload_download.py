@@ -15,32 +15,59 @@
 
 from kfp import compiler
 from kfp import dsl
-from kfp.dsl import Dataset, Output
+from kfp import kubernetes
+from kfp.dsl import Dataset
+from kfp.dsl import Input
+from kfp.dsl import Output
+from kfp.dsl import PipelineTask
 
-@dsl.component(packages_to_install=["datasets==4.0.0"])
-def download_dataset_and_upload_as_artifact(dataset_repo: str, dataset_name: str, output_dataset: Output[Dataset]):
-    from datasets import load_dataset
-    # Load data set from hugging face
-    ds = load_dataset(dataset_repo, dataset_name)
-    print("Downloaded Hugging Face data")
-    print(f"Now saving to {output_dataset.path}")
-    ds.save_to_disk(output_dataset.path)
-    print(f"Saved to {output_dataset.path}")
+
+def add_pip_index_configuration(task: PipelineTask):
+    kubernetes.use_config_map_as_env(
+        task,
+        config_map_name='ds-pipeline-custom-env-vars',
+        config_map_key_to_env={
+            'pip_index_url': 'PIP_INDEX_URL',
+            'pip_trusted_host': 'PIP_TRUSTED_HOST'
+        },
+    )
 
 
 @dsl.component
-def print_dataset_info(dataset: Dataset):
+def download_dataset_and_upload_as_artifact(output_dataset: Output[Dataset]):
+    """Write a small CSV dataset and upload it as an artifact."""
+    data = ('sepal_length,sepal_width,petal_length,petal_width,label\n'
+            '5.1,3.5,1.4,0.2,Iris-setosa\n'
+            '4.9,3.0,1.4,0.2,Iris-setosa\n'
+            '7.0,3.2,4.7,1.4,Iris-versicolor\n'
+            '6.3,3.3,6.0,2.5,Iris-virginica\n')
+    with open(output_dataset.path, 'w') as f:
+        f.write(data)
+    print(f"Saved dataset to {output_dataset.path}")
+
+
+@dsl.component
+def print_dataset_info(dataset: Input[Dataset]):
     print('Information about the artifact')
     print('Name:', dataset.name)
     print('URI:', dataset.uri)
-    assert "download-dataset-and-upload-as-artifact" in dataset.uri, "The URI of the downloaded artifact does not match the expected function's name that generated it"
+    with open(dataset.path) as f:
+        content = f.read()
+    assert 'Iris-setosa' in content, 'The downloaded artifact content does not match the expected dataset'
+    assert 'download-dataset-and-upload-as-artifact' in dataset.uri, "The URI of the downloaded artifact does not match the expected function's name that generated it"
 
 
+@dsl.pipeline(
+    name='pipeline-with-datasets',
+    description='Write a dataset, upload it as an artifact and print its metadata'
+)
+def my_pipeline():
+    downloaded_dataset = download_dataset_and_upload_as_artifact()
+    add_pip_index_configuration(downloaded_dataset)
+    print_dataset_info_task = print_dataset_info(
+        dataset=downloaded_dataset.output)
+    add_pip_index_configuration(print_dataset_info_task)
 
-@dsl.pipeline(name='pipeline-with-datasets', description="Download Hugging Face Data Set, upload it as an artifact and print its metadata")
-def my_pipeline(dataset_repo: str = "google/frames-benchmark", dataset_name: str = ""):
-    downloaded_dataset = download_dataset_and_upload_as_artifact(dataset_repo=dataset_repo, dataset_name=dataset_name)
-    print_dataset_info(dataset=downloaded_dataset.output)
 
 if __name__ == '__main__':
     compiler.Compiler().compile(

@@ -248,3 +248,44 @@ root:
         parameterType: BOOLEAN
 schemaVersion: 2.1.0
 sdkVersion: kfp-2.15.2
+---
+platforms:
+  kubernetes:
+    deploymentSpec:
+      executors:
+        exec-create-dataset:
+          configMapAsEnv:
+          - configMapName: ds-pipeline-custom-env-vars
+            configMapNameParameter:
+              runtimeValue:
+                constant: ds-pipeline-custom-env-vars
+            keyToEnv:
+            - configMapKey: pip_index_url
+              envVar: PIP_INDEX_URL
+            - configMapKey: pip_trusted_host
+              envVar: PIP_TRUSTED_HOST
+            optional: false
+        exec-normalize-dataset:
+          configMapAsEnv:
+          - configMapName: ds-pipeline-custom-env-vars
+            configMapNameParameter:
+              runtimeValue:
+                constant: ds-pipeline-custom-env-vars
+            keyToEnv:
+            - configMapKey: pip_index_url
+              envVar: PIP_INDEX_URL
+            - configMapKey: pip_trusted_host
+              envVar: PIP_TRUSTED_HOST
+            optional: false
+        exec-train-model:
+          configMapAsEnv:
+          - configMapName: ds-pipeline-custom-env-vars
+            configMapNameParameter:
+              runtimeValue:
+                constant: ds-pipeline-custom-env-vars
+            keyToEnv:
+            - configMapKey: pip_index_url
+              envVar: PIP_INDEX_URL
+            - configMapKey: pip_trusted_host
+              envVar: PIP_TRUSTED_HOST
+            optional: false

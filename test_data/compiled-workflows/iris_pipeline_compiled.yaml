@@ -5,6 +5,8 @@ metadata:
 spec:
   arguments:
     parameters:
+    - name: kubernetes-comp-create-dataset
+      value: '{"configMapAsEnv":[{"configMapName":"ds-pipeline-custom-env-vars","configMapNameParameter":{"runtimeValue":{"constant":"ds-pipeline-custom-env-vars"}},"keyToEnv":[{"configMapKey":"pip_index_url","envVar":"PIP_INDEX_URL"},{"configMapKey":"pip_trusted_host","envVar":"PIP_TRUSTED_HOST"}],"optional":false}]}'
     - name: components-bc70db665dabbd18d63f17bcbb124aec304a24fc5ec02378b09d034f08ae2934
       value: '{"executorLabel":"exec-create-dataset","outputDefinitions":{"artifacts":{"iris_dataset":{"artifactType":{"schemaTitle":"system.Dataset","schemaVersion":"0.0.1"}}}}}'
     - name: implementations-bc70db665dabbd18d63f17bcbb124aec304a24fc5ec02378b09d034f08ae2934
@@ -23,6 +25,8 @@ spec:
         = [\"Sepal_Length\", \"Sepal_Width\", \"Petal_Length\", \"Petal_Width\", \"Labels\"]\n    df
         = pd.read_csv(StringIO(data), names=col_names)\n\n    with open(iris_dataset.path,
         \"w\") as f:\n        df.to_csv(f)\n\n"],"image":"registry.access.redhat.com/ubi9/python-312@sha256:e80ff3673c95b91f0dafdbe97afb261eab8244d7fd8b47e20ffcbcfee27fb168"}'
+    - name: kubernetes-comp-normalize-dataset
+      value: '{"configMapAsEnv":[{"configMapName":"ds-pipeline-custom-env-vars","configMapNameParameter":{"runtimeValue":{"constant":"ds-pipeline-custom-env-vars"}},"keyToEnv":[{"configMapKey":"pip_index_url","envVar":"PIP_INDEX_URL"},{"configMapKey":"pip_trusted_host","envVar":"PIP_TRUSTED_HOST"}],"optional":false}]}'
     - name: components-8b1547fdb4209d3c74719b6d4984b1c8856b4c4cb1f98f2b47d52ce4a4bc930c
       value: '{"executorLabel":"exec-normalize-dataset","inputDefinitions":{"artifacts":{"input_iris_dataset":{"artifactType":{"schemaTitle":"system.Dataset","schemaVersion":"0.0.1"}}},"parameters":{"standard_scaler":{"parameterType":"BOOLEAN"}}},"outputDefinitions":{"artifacts":{"normalized_iris_dataset":{"artifactType":{"schemaTitle":"system.Dataset","schemaVersion":"0.0.1"}}}}}'
     - name: implementations-8b1547fdb4209d3c74719b6d4984b1c8856b4c4cb1f98f2b47d52ce4a4bc930c
@@ -44,6 +48,8 @@ spec:
         if standard_scaler else MinMaxScaler()\n\n    df = pd.DataFrame(scaler.fit_transform(df))\n    df[\"Labels\"]
         = labels\n    normalized_iris_dataset.metadata[\"state\"] = \"Normalized\"\n    with
         open(normalized_iris_dataset.path, \"w\") as f:\n        df.to_csv(f)\n\n"],"image":"registry.access.redhat.com/ubi9/python-312@sha256:e80ff3673c95b91f0dafdbe97afb261eab8244d7fd8b47e20ffcbcfee27fb168"}'
+    - name: kubernetes-comp-train-model
+      value: '{"configMapAsEnv":[{"configMapName":"ds-pipeline-custom-env-vars","configMapNameParameter":{"runtimeValue":{"constant":"ds-pipeline-custom-env-vars"}},"keyToEnv":[{"configMapKey":"pip_index_url","envVar":"PIP_INDEX_URL"},{"configMapKey":"pip_trusted_host","envVar":"PIP_TRUSTED_HOST"}],"optional":false}]}'
     - name: components-a5735595929bbe80dadd46d9a3188fb68358579cd3817e670cf7ee8bad802e61
       value: '{"executorLabel":"exec-train-model","inputDefinitions":{"artifacts":{"normalized_iris_dataset":{"artifactType":{"schemaTitle":"system.Dataset","schemaVersion":"0.0.1"}}},"parameters":{"n_neighbors":{"parameterType":"NUMBER_INTEGER"}}},"outputDefinitions":{"artifacts":{"metrics":{"artifactType":{"schemaTitle":"system.ClassificationMetrics","schemaVersion":"0.0.1"}},"model":{"artifactType":{"schemaTitle":"system.Model","schemaVersion":"0.0.1"}}}}}'
     - name: implementations-a5735595929bbe80dadd46d9a3188fb68358579cd3817e670cf7ee8bad802e61
@@ -323,6 +329,8 @@ spec:
             value: create-dataset
           - name: parent-dag-id
             value: '{{inputs.parameters.parent-dag-id}}'
+          - name: kubernetes-config
+            value: '{{workflow.parameters.kubernetes-comp-create-dataset}}'
         name: create-dataset-driver
         template: system-container-driver
       - arguments:
@@ -347,6 +355,8 @@ spec:
             value: normalize-dataset
           - name: parent-dag-id
             value: '{{inputs.parameters.parent-dag-id}}'
+          - name: kubernetes-config
+            value: '{{workflow.parameters.kubernetes-comp-normalize-dataset}}'
         depends: create-dataset.Succeeded
         name: normalize-dataset-driver
         template: system-container-driver
@@ -372,6 +382,8 @@ spec:
             value: train-model
           - name: parent-dag-id
             value: '{{inputs.parameters.parent-dag-id}}'
+          - name: kubernetes-config
+            value: '{{workflow.parameters.kubernetes-comp-train-model}}'
         depends: normalize-dataset.Succeeded
         name: train-model-driver
         template: system-container-driver

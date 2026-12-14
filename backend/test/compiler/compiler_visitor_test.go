@@ -107,9 +107,12 @@ var _ = Describe("Verify iteration over the pipeline components >", Label(POSITI
 			{
 				pipelineSpecPath: "critical/parallel_for_after_dependency.yaml",
 				expectedVisited: []string{
+					"DAG(name=\"comp-print-op\")",
 					"container(name=\"comp-print-op\")",
 					"DAG(name=\"comp-for-loop-2\")",
+					"DAG(name=\"comp-print-op-2\")",
 					"container(name=\"comp-print-op-2\")",
+					"DAG(name=\"comp-print-op-3\")",
 					"container(name=\"comp-print-op-3\")",
 					"DAG(name=\"root\")",
 				},
