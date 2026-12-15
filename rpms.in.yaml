@@ -9,6 +9,9 @@ packages:
   - cmake
   - clang
   - llvm
+  # Required when installing Clang upgrades LLVM and pulls in policycoreutils.
+  - annobin
+  - libselinux-devel
   - openssl
   - openssl-devel
   - ca-certificates
@@ -38,6 +41,9 @@ packages:
 # openssl package installation requirement.
 #
 reinstallPackages:
+  # The builder needs these when the Clang transaction installs policycoreutils.
+  - audit-libs
+  - libselinux
   - openssl-libs
 
 context:
