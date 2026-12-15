@@ -4,6 +4,13 @@ lockfileVendor: redhat
 arches:
 - arch: aarch64
   packages:
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/aarch64/appstream/os/Packages/a/annobin-13.28-1.el9.aarch64.rpm
+    repoid: ubi-9-for-aarch64-appstream-rpms
+    size: 818320
+    checksum: sha256:62f044221e3ee9243ad2e87878a75f434f9b969f1bbd9e229cdb82a7f72d822e
+    name: annobin
+    evr: 13.28-1.el9
+    sourcerpm: annobin-13.28-1.el9.src.rpm
   - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/aarch64/appstream/os/Packages/c/checkpolicy-3.6-1.el9.aarch64.rpm
     repoid: ubi-9-for-aarch64-appstream-rpms
     size: 360096
@@ -172,6 +179,13 @@ arches:
     name: libomp-devel
     evr: 22.1.8-1.el9
     sourcerpm: llvm-22.1.8-1.el9.src.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/aarch64/appstream/os/Packages/l/libselinux-devel-3.6-4.el9.aarch64.rpm
+    repoid: ubi-9-for-aarch64-appstream-rpms
+    size: 169286
+    checksum: sha256:df5324f242c94726e6112812f2308540a6962c59c00534307098cb4456c655ac
+    name: libselinux-devel
+    evr: 3.6-4.el9
+    sourcerpm: libselinux-3.6-4.el9.src.rpm
   - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/aarch64/appstream/os/Packages/l/libstdc++-devel-11.5.0-17.el9_9.aarch64.rpm
     repoid: ubi-9-for-aarch64-appstream-rpms
     size: 2522947
@@ -298,6 +312,13 @@ arches:
     name: acl
     evr: 2.4.0-2.el9
     sourcerpm: acl-2.4.0-2.el9.src.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/aarch64/baseos/os/Packages/a/audit-libs-3.1.5-9.el9.aarch64.rpm
+    repoid: ubi-9-for-aarch64-baseos-rpms
+    size: 128429
+    checksum: sha256:faada62ccf42f52a9080f0f70cce45a461c9bb6fe7a282a92102da59acd4df03
+    name: audit-libs
+    evr: 3.1.5-9.el9
+    sourcerpm: audit-3.1.5-9.el9.src.rpm
   - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/aarch64/baseos/os/Packages/b/binutils-2.35.2-72.el9.aarch64.rpm
     repoid: ubi-9-for-aarch64-baseos-rpms
     size: 5021411
@@ -508,6 +529,13 @@ arches:
     name: libseccomp
     evr: 2.5.6-1.el9
     sourcerpm: libseccomp-2.5.6-1.el9.src.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/aarch64/baseos/os/Packages/l/libselinux-3.6-4.el9.aarch64.rpm
+    repoid: ubi-9-for-aarch64-baseos-rpms
+    size: 92849
+    checksum: sha256:ff2eea8fd5e627717271c0cadd97675d0cfca073ca559b7ca4f159cd1fc33058
+    name: libselinux
+    evr: 3.6-4.el9
+    sourcerpm: libselinux-3.6-4.el9.src.rpm
   - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/aarch64/baseos/os/Packages/l/libselinux-utils-3.6-4.el9.aarch64.rpm
     repoid: ubi-9-for-aarch64-baseos-rpms
     size: 196278
@@ -691,6 +719,12 @@ arches:
     evr: 2:8.2.2637-44.el9_9
     sourcerpm: vim-8.2.2637-44.el9_9.src.rpm
   source:
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/aarch64/appstream/source/SRPMS/Packages/a/annobin-13.28-1.el9.src.rpm
+    repoid: ubi-9-for-aarch64-appstream-source-rpms
+    size: 709913
+    checksum: sha256:0babe98f3771de0700b8af51062bad77d6be5244472b4d06b8c80d0c7e895b76
+    name: annobin
+    evr: 13.28-1.el9
   - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/aarch64/appstream/source/SRPMS/Packages/c/checkpolicy-3.6-1.el9.src.rpm
     repoid: ubi-9-for-aarch64-appstream-source-rpms
     size: 94887
@@ -1030,6 +1064,13 @@ arches:
   module_metadata: []
 - arch: ppc64le
   packages:
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/ppc64le/appstream/os/Packages/a/annobin-13.28-1.el9.ppc64le.rpm
+    repoid: ubi-9-for-ppc64le-appstream-rpms
+    size: 822871
+    checksum: sha256:77c997efa37eadf491be79d9c9f8aa5b8058bf69dace40bee45b5ed9b9994fdf
+    name: annobin
+    evr: 13.28-1.el9
+    sourcerpm: annobin-13.28-1.el9.src.rpm
   - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/ppc64le/appstream/os/Packages/c/checkpolicy-3.6-1.el9.ppc64le.rpm
     repoid: ubi-9-for-ppc64le-appstream-rpms
     size: 392817
@@ -1198,6 +1239,13 @@ arches:
     name: libomp-devel
     evr: 22.1.8-1.el9
     sourcerpm: llvm-22.1.8-1.el9.src.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/ppc64le/appstream/os/Packages/l/libselinux-devel-3.6-4.el9.ppc64le.rpm
+    repoid: ubi-9-for-ppc64le-appstream-rpms
+    size: 169301
+    checksum: sha256:56e9f8a8eda8f2a6bac656b7216332c8fbb083e7eca04b89a972fc43b00e3bb3
+    name: libselinux-devel
+    evr: 3.6-4.el9
+    sourcerpm: libselinux-3.6-4.el9.src.rpm
   - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/ppc64le/appstream/os/Packages/l/libstdc++-devel-11.5.0-17.el9_9.ppc64le.rpm
     repoid: ubi-9-for-ppc64le-appstream-rpms
     size: 2529855
@@ -1324,6 +1372,13 @@ arches:
     name: acl
     evr: 2.4.0-2.el9
     sourcerpm: acl-2.4.0-2.el9.src.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/ppc64le/baseos/os/Packages/a/audit-libs-3.1.5-9.el9.ppc64le.rpm
+    repoid: ubi-9-for-ppc64le-baseos-rpms
+    size: 149234
+    checksum: sha256:9d92239652a28739a282d393694420ecc21142c605e8dcc79e477b7b603f7c1e
+    name: audit-libs
+    evr: 3.1.5-9.el9
+    sourcerpm: audit-3.1.5-9.el9.src.rpm
   - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/ppc64le/baseos/os/Packages/b/binutils-2.35.2-72.el9.ppc64le.rpm
     repoid: ubi-9-for-ppc64le-baseos-rpms
     size: 5218918
@@ -1541,6 +1596,13 @@ arches:
     name: libseccomp
     evr: 2.5.6-1.el9
     sourcerpm: libseccomp-2.5.6-1.el9.src.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/ppc64le/baseos/os/Packages/l/libselinux-3.6-4.el9.ppc64le.rpm
+    repoid: ubi-9-for-ppc64le-baseos-rpms
+    size: 105458
+    checksum: sha256:b929804d778f087b5b2eb6d0fa05bba423fcd4d0e2889f05f64e89707023d040
+    name: libselinux
+    evr: 3.6-4.el9
+    sourcerpm: libselinux-3.6-4.el9.src.rpm
   - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/ppc64le/baseos/os/Packages/l/libselinux-utils-3.6-4.el9.ppc64le.rpm
     repoid: ubi-9-for-ppc64le-baseos-rpms
     size: 202472
@@ -1724,6 +1786,12 @@ arches:
     evr: 2:8.2.2637-44.el9_9
     sourcerpm: vim-8.2.2637-44.el9_9.src.rpm
   source:
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/ppc64le/appstream/source/SRPMS/Packages/a/annobin-13.28-1.el9.src.rpm
+    repoid: ubi-9-for-ppc64le-appstream-source-rpms
+    size: 709913
+    checksum: sha256:0babe98f3771de0700b8af51062bad77d6be5244472b4d06b8c80d0c7e895b76
+    name: annobin
+    evr: 13.28-1.el9
   - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/ppc64le/appstream/source/SRPMS/Packages/c/checkpolicy-3.6-1.el9.src.rpm
     repoid: ubi-9-for-ppc64le-appstream-source-rpms
     size: 94887
@@ -2069,6 +2137,13 @@ arches:
   module_metadata: []
 - arch: x86_64
   packages:
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/x86_64/appstream/os/Packages/a/annobin-13.28-1.el9.x86_64.rpm
+    repoid: ubi-9-for-x86_64-appstream-rpms
+    size: 819174
+    checksum: sha256:b6a2adb121315ed395360afa48bb2a448b80864d3352bf76001c06f697eff27f
+    name: annobin
+    evr: 13.28-1.el9
+    sourcerpm: annobin-13.28-1.el9.src.rpm
   - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/x86_64/appstream/os/Packages/c/checkpolicy-3.6-1.el9.x86_64.rpm
     repoid: ubi-9-for-x86_64-appstream-rpms
     size: 365931
@@ -2237,6 +2312,13 @@ arches:
     name: libomp-devel
     evr: 22.1.8-1.el9
     sourcerpm: llvm-22.1.8-1.el9.src.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/x86_64/appstream/os/Packages/l/libselinux-devel-3.6-4.el9.x86_64.rpm
+    repoid: ubi-9-for-x86_64-appstream-rpms
+    size: 169310
+    checksum: sha256:752d30d4c519962e1c0af404a87fbda9d1be7fd2f8328b2fdf4326f1c1d5c17f
+    name: libselinux-devel
+    evr: 3.6-4.el9
+    sourcerpm: libselinux-3.6-4.el9.src.rpm
   - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/x86_64/appstream/os/Packages/l/libstdc++-devel-11.5.0-17.el9_9.x86_64.rpm
     repoid: ubi-9-for-x86_64-appstream-rpms
     size: 2529300
@@ -2363,6 +2445,13 @@ arches:
     name: acl
     evr: 2.4.0-2.el9
     sourcerpm: acl-2.4.0-2.el9.src.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/x86_64/baseos/os/Packages/a/audit-libs-3.1.5-9.el9.x86_64.rpm
+    repoid: ubi-9-for-x86_64-baseos-rpms
+    size: 130069
+    checksum: sha256:5a8c4d753dc6e83b6d1f17ba1cb05301415843c054cd686bba648ca75174aa49
+    name: audit-libs
+    evr: 3.1.5-9.el9
+    sourcerpm: audit-3.1.5-9.el9.src.rpm
   - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/x86_64/baseos/os/Packages/b/binutils-2.35.2-72.el9.x86_64.rpm
     repoid: ubi-9-for-x86_64-baseos-rpms
     size: 4821853
@@ -2573,6 +2662,13 @@ arches:
     name: libseccomp
     evr: 2.5.6-1.el9
     sourcerpm: libseccomp-2.5.6-1.el9.src.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/x86_64/baseos/os/Packages/l/libselinux-3.6-4.el9.x86_64.rpm
+    repoid: ubi-9-for-x86_64-baseos-rpms
+    size: 92942
+    checksum: sha256:11e59eaba3226289b97c6769abf4bfe86a673c5ae3ff8579dc8c03a09d23f83e
+    name: libselinux
+    evr: 3.6-4.el9
+    sourcerpm: libselinux-3.6-4.el9.src.rpm
   - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/x86_64/baseos/os/Packages/l/libselinux-utils-3.6-4.el9.x86_64.rpm
     repoid: ubi-9-for-x86_64-baseos-rpms
     size: 197419
@@ -2756,6 +2852,12 @@ arches:
     evr: 2:8.2.2637-44.el9_9
     sourcerpm: vim-8.2.2637-44.el9_9.src.rpm
   source:
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/x86_64/appstream/source/SRPMS/Packages/a/annobin-13.28-1.el9.src.rpm
+    repoid: ubi-9-for-x86_64-appstream-source-rpms
+    size: 709913
+    checksum: sha256:0babe98f3771de0700b8af51062bad77d6be5244472b4d06b8c80d0c7e895b76
+    name: annobin
+    evr: 13.28-1.el9
   - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/x86_64/appstream/source/SRPMS/Packages/c/checkpolicy-3.6-1.el9.src.rpm
     repoid: ubi-9-for-x86_64-appstream-source-rpms
     size: 94887
