@@ -231,6 +231,25 @@ func grpcCustomMatcher(key string) (string, bool) {
 	return strings.ToLower(key), false
 }
 
+// newRuntimeServeMux returns the grpc-gateway mux that serves the REST API.
+//
+// WithDisablePathLengthFallback mitigates CVE-2026-37236. In grpc-gateway
+// v1.16.0 the path length fallback lets a POST with Content-Type
+// application/x-www-form-urlencoded be dispatched as a different HTTP method:
+// either the method named in the X-HTTP-Method-Override header, or any other
+// method (including DELETE) whose route matches the path. That bypasses
+// method-based access controls enforced by an upstream proxy or WAF. v1 has
+// no fixed release and no option to disable only the override, so the
+// fallback is disabled entirely. No API client relies on it: the only
+// form-based endpoints are the multipart pipeline uploads, which are served
+// by topMux and never reach this mux.
+func newRuntimeServeMux() *runtime.ServeMux {
+	return runtime.NewServeMux(
+		runtime.WithIncomingHeaderMatcher(grpcCustomMatcher),
+		runtime.WithDisablePathLengthFallback(),
+	)
+}
+
 func startRpcServer(resourceManager *resource.ResourceManager, tlsConfig *tls.Config) {
 	var s *grpc.Server
 	if tlsConfig != nil {
@@ -308,7 +327,7 @@ func startHttpProxy(resourceManager *resource.ResourceManager, tlsConfig *tls.Co
 	}
 
 	// Create gRPC HTTP MUX and register services for v1beta1 api.
-	runtimeMux := runtime.NewServeMux(runtime.WithIncomingHeaderMatcher(grpcCustomMatcher))
+	runtimeMux := newRuntimeServeMux()
 	registerHttpHandlerFromEndpoint(apiv1beta1.RegisterPipelineServiceHandlerFromEndpoint, "PipelineService", ctx, runtimeMux, tlsConfig)
 	registerHttpHandlerFromEndpoint(apiv1beta1.RegisterExperimentServiceHandlerFromEndpoint, "ExperimentService", ctx, runtimeMux, tlsConfig)
 	registerHttpHandlerFromEndpoint(apiv1beta1.RegisterJobServiceHandlerFromEndpoint, "JobService", ctx, runtimeMux, tlsConfig)
