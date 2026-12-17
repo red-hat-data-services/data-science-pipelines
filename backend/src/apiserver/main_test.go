@@ -25,8 +25,8 @@ import (
 )
 
 // newTestMux registers one handler per method on /apis/v2beta1/pipelines/{id}
-// and records which one was invoked.
-func newTestMux(t *testing.T, mux *runtime.ServeMux) *string {
+// and records which one was invoked. It defaults to GET and DELETE.
+func newTestMux(t *testing.T, mux *runtime.ServeMux, methods ...string) *string {
 	t.Helper()
 	pattern := runtime.MustPattern(runtime.NewPattern(1,
 		[]int{
@@ -38,8 +38,11 @@ func newTestMux(t *testing.T, mux *runtime.ServeMux) *string {
 			int(utilities.OpCapture), 3,
 		},
 		[]string{"apis", "v2beta1", "pipelines", "id"}, ""))
+	if len(methods) == 0 {
+		methods = []string{http.MethodGet, http.MethodDelete}
+	}
 	called := new(string)
-	for _, method := range []string{http.MethodGet, http.MethodDelete} {
+	for _, method := range methods {
 		m := method
 		mux.Handle(m, pattern, func(w http.ResponseWriter, r *http.Request, _ map[string]string) {
 			*called = m
@@ -58,16 +61,29 @@ func formPost(override string) *http.Request {
 	return req
 }
 
+// Both CVE-2026-37236 vectors in grpc-gateway v1.16.0. With no override
+// header, only a DELETE handler is registered so that the path length
+// fallback, which picks a handler by iterating a map, is deterministic.
+var methodOverrideVectors = []struct {
+	name     string
+	override string
+	handlers []string
+}{
+	{name: "override header DELETE", override: http.MethodDelete},
+	{name: "override header GET", override: http.MethodGet},
+	{name: "no header, fallback to DELETE", handlers: []string{http.MethodDelete}},
+}
+
 // TestRuntimeServeMuxRejectsMethodOverride guards against CVE-2026-37236: a
 // form-encoded POST must not be dispatched to another method's handler, with
 // or without the X-HTTP-Method-Override header.
 func TestRuntimeServeMuxRejectsMethodOverride(t *testing.T) {
-	for _, override := range []string{"DELETE", "GET", ""} {
-		t.Run("override="+override, func(t *testing.T) {
+	for _, tc := range methodOverrideVectors {
+		t.Run(tc.name, func(t *testing.T) {
 			mux := newRuntimeServeMux()
-			called := newTestMux(t, mux)
+			called := newTestMux(t, mux, tc.handlers...)
 			rec := httptest.NewRecorder()
-			mux.ServeHTTP(rec, formPost(override))
+			mux.ServeHTTP(rec, formPost(tc.override))
 			if *called != "" {
 				t.Fatalf("form-encoded POST was dispatched to the %s handler", *called)
 			}
@@ -78,15 +94,23 @@ func TestRuntimeServeMuxRejectsMethodOverride(t *testing.T) {
 	}
 }
 
-// TestDefaultServeMuxIsVulnerable documents the behaviour that
+// TestDefaultServeMuxIsVulnerable documents both behaviours that
 // newRuntimeServeMux turns off, so the regression test above would fail
 // without WithDisablePathLengthFallback.
 func TestDefaultServeMuxIsVulnerable(t *testing.T) {
-	mux := runtime.NewServeMux()
-	called := newTestMux(t, mux)
-	mux.ServeHTTP(httptest.NewRecorder(), formPost("DELETE"))
-	if *called != http.MethodDelete {
-		t.Fatalf("expected default mux to honour X-HTTP-Method-Override, got handler %q", *called)
+	for _, tc := range methodOverrideVectors {
+		t.Run(tc.name, func(t *testing.T) {
+			mux := runtime.NewServeMux()
+			called := newTestMux(t, mux, tc.handlers...)
+			mux.ServeHTTP(httptest.NewRecorder(), formPost(tc.override))
+			want := tc.override
+			if want == "" {
+				want = http.MethodDelete
+			}
+			if *called != want {
+				t.Fatalf("expected the default mux to dispatch the form-encoded POST to %s, got handler %q", want, *called)
+			}
+		})
 	}
 }
 
