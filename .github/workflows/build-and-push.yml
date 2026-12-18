@@ -190,7 +190,7 @@ jobs:
       # The images value provides the base name for the tags and labels.
       - name: Extract metadata (tags, labels) for Build
         id: meta
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v6
         if: steps.check_tag.outcome == 'success'
         with:
           images: ${{ env.IMAGE_REGISTRY }}/${{ env.IMAGE_ORG }}/${{ inputs.app_to_build }}
@@ -256,7 +256,7 @@ jobs:
       # Upload the digest
       - name: Upload digest
         if: steps.check_tag.outcome == 'success' && inputs.push
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: digests-${{ inputs.app_to_build }}-${{ inputs.arch_tag }}
           path: /tmp/digests/*
