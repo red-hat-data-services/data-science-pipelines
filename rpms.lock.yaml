@@ -144,13 +144,13 @@ arches:
     name: glibc-devel
     evr: 2.34-290.el9_9.3
     sourcerpm: glibc-2.34-290.el9_9.3.src.rpm
-  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/aarch64/appstream/os/Packages/k/kernel-headers-5.14.0-741.37.1.el9_9.aarch64.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/aarch64/appstream/os/Packages/k/kernel-headers-5.14.0-741.38.1.el9_9.aarch64.rpm
     repoid: ubi-9-for-aarch64-appstream-rpms
-    size: 2824505
-    checksum: sha256:bef4f3f4104b7ec1e1c58d25ddf2e1be226574fdc023f43a9938783659cd1c3f
+    size: 2830849
+    checksum: sha256:5d5f3e543ade95344ba3b89ce694036645aee781e162730d78aa46ad2d7f0d8b
     name: kernel-headers
-    evr: 5.14.0-741.37.1.el9_9
-    sourcerpm: kernel-5.14.0-741.37.1.el9_9.src.rpm
+    evr: 5.14.0-741.38.1.el9_9
+    sourcerpm: kernel-5.14.0-741.38.1.el9_9.src.rpm
   - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/aarch64/appstream/os/Packages/l/libasan-11.5.0-17.el9_9.aarch64.rpm
     repoid: ubi-9-for-aarch64-appstream-rpms
     size: 411765
@@ -1244,13 +1244,13 @@ arches:
     name: glibc-devel
     evr: 2.34-290.el9_9.3
     sourcerpm: glibc-2.34-290.el9_9.3.src.rpm
-  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/ppc64le/appstream/os/Packages/k/kernel-headers-5.14.0-741.37.1.el9_9.ppc64le.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/ppc64le/appstream/os/Packages/k/kernel-headers-5.14.0-741.38.1.el9_9.ppc64le.rpm
     repoid: ubi-9-for-ppc64le-appstream-rpms
-    size: 2848377
-    checksum: sha256:36644fecee3b2c1ec28d315ce79cfc66717377393a4a5214ba7e71ce09b7d4d1
+    size: 2854705
+    checksum: sha256:e47d407effe9dda4b709965aef1197b7237b134ebb8a679e7347d8da53fe1c99
     name: kernel-headers
-    evr: 5.14.0-741.37.1.el9_9
-    sourcerpm: kernel-5.14.0-741.37.1.el9_9.src.rpm
+    evr: 5.14.0-741.38.1.el9_9
+    sourcerpm: kernel-5.14.0-741.38.1.el9_9.src.rpm
   - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/ppc64le/appstream/os/Packages/l/libasan-11.5.0-17.el9_9.ppc64le.rpm
     repoid: ubi-9-for-ppc64le-appstream-rpms
     size: 443877
