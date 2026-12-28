@@ -1803,6 +1803,8 @@ func TestCreateRun_ThroughPipelineID(t *testing.T) {
 
 	expectedRuntimeWorkflow := testWorkflow.DeepCopy()
 	template.AddRuntimeMetadata(expectedRuntimeWorkflow)
+	// Argo >= 3.7 applies spec.podMetadata labels to every template during (non-lint) validation.
+	expectedRuntimeWorkflow.Spec.Templates[0].Metadata.Labels[util.LabelKeyWorkflowRunId] = DefaultFakeUUID
 	expectedRuntimeWorkflow.Labels = map[string]string{util.LabelKeyWorkflowRunId: "123e4567-e89b-12d3-a456-426655440000"}
 	expectedRuntimeWorkflow.Annotations = map[string]string{util.AnnotationKeyRunName: "run1"}
 	expectedRuntimeWorkflow.Spec.Arguments.Parameters = []v1alpha1.Parameter{{Name: "param1", Value: v1alpha1.AnyStringPtr("world")}}
@@ -1892,6 +1894,8 @@ func TestCreateRun_ThroughWorkflowSpec(t *testing.T) {
 	expectedExperimentUUID := runDetail.ExperimentId
 	expectedRuntimeWorkflow := testWorkflow.DeepCopy()
 	template.AddRuntimeMetadata(expectedRuntimeWorkflow)
+	// Argo >= 3.7 applies spec.podMetadata labels to every template during (non-lint) validation.
+	expectedRuntimeWorkflow.Spec.Templates[0].Metadata.Labels[util.LabelKeyWorkflowRunId] = DefaultFakeUUID
 	expectedRuntimeWorkflow.Labels = map[string]string{util.LabelKeyWorkflowRunId: "123e4567-e89b-12d3-a456-426655440000"}
 	expectedRuntimeWorkflow.Annotations = map[string]string{util.AnnotationKeyRunName: "run1"}
 	expectedRuntimeWorkflow.Spec.Arguments.Parameters = []v1alpha1.Parameter{{Name: "param1", Value: v1alpha1.AnyStringPtr("world")}}
@@ -1942,6 +1946,8 @@ func TestCreateRun_ThroughWorkflowSpecWithPatch(t *testing.T) {
 	expectedExperimentUUID := runDetail.ExperimentId
 	expectedRuntimeWorkflow := testWorkflow.DeepCopy()
 	template.AddRuntimeMetadata(expectedRuntimeWorkflow)
+	// Argo >= 3.7 applies spec.podMetadata labels to every template during (non-lint) validation.
+	expectedRuntimeWorkflow.Spec.Templates[0].Metadata.Labels[util.LabelKeyWorkflowRunId] = DefaultFakeUUID
 	expectedRuntimeWorkflow.Labels = map[string]string{util.LabelKeyWorkflowRunId: "123e4567-e89b-12d3-a456-426655440000"}
 	expectedRuntimeWorkflow.Annotations = map[string]string{util.AnnotationKeyRunName: "run1"}
 	expectedRuntimeWorkflow.Spec.Arguments.Parameters = []v1alpha1.Parameter{{Name: "param1", Value: v1alpha1.AnyStringPtr("test-default-bucket")}}
@@ -2050,6 +2056,8 @@ func TestCreateRun_ThroughPipelineVersion(t *testing.T) {
 
 	expectedRuntimeWorkflow := testWorkflow.DeepCopy()
 	template.AddRuntimeMetadata(expectedRuntimeWorkflow)
+	// Argo >= 3.7 applies spec.podMetadata labels to every template during (non-lint) validation.
+	expectedRuntimeWorkflow.Spec.Templates[0].Metadata.Labels[util.LabelKeyWorkflowRunId] = DefaultFakeUUID
 	expectedRuntimeWorkflow.Labels = map[string]string{util.LabelKeyWorkflowRunId: "123e4567-e89b-12d3-a456-426655440000"}
 	expectedRuntimeWorkflow.Annotations = map[string]string{util.AnnotationKeyRunName: "run1"}
 	expectedRuntimeWorkflow.Spec.Arguments.Parameters = []v1alpha1.Parameter{{Name: "param1", Value: v1alpha1.AnyStringPtr("world")}}
@@ -2132,6 +2140,8 @@ func TestCreateRun_ThroughPipelineIdAndPipelineVersion(t *testing.T) {
 
 	expectedRuntimeWorkflow := testWorkflow.DeepCopy()
 	template.AddRuntimeMetadata(expectedRuntimeWorkflow)
+	// Argo >= 3.7 applies spec.podMetadata labels to every template during (non-lint) validation.
+	expectedRuntimeWorkflow.Spec.Templates[0].Metadata.Labels[util.LabelKeyWorkflowRunId] = DefaultFakeUUID
 	expectedRuntimeWorkflow.Labels = map[string]string{util.LabelKeyWorkflowRunId: "123e4567-e89b-12d3-a456-426655440000"}
 	expectedRuntimeWorkflow.Annotations = map[string]string{util.AnnotationKeyRunName: "run1"}
 	expectedRuntimeWorkflow.Spec.Arguments.Parameters = []v1alpha1.Parameter{{Name: "param1", Value: v1alpha1.AnyStringPtr("world")}}
