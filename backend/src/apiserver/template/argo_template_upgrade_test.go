@@ -105,6 +105,129 @@ func TestRemovedPriorityFields(t *testing.T) {
 	assert.Empty(t, removedPriorityFields([]byte(previousRunWorkflow)))
 }
 
+const legacyNestedPriorityWorkflow = `apiVersion: argoproj.io/v1alpha1
+kind: Workflow
+metadata:
+  generateName: prio-
+spec:
+  entrypoint: main
+  templateDefaults:
+    priority: 0
+  templates:
+  - name: main
+    dag:
+      tasks:
+      - name: a
+        inline:
+          priority: 0
+          container:
+            image: docker/whalesay
+  - name: stepped
+    steps:
+    - - name: s
+        inline:
+          priority: 0
+          container:
+            image: docker/whalesay
+`
+
+func TestValidateWorkflow_AcceptsRemovedNestedPriorityFields(t *testing.T) {
+	_, err := ValidateWorkflow([]byte(legacyNestedPriorityWorkflow))
+	require.NoError(t, err)
+}
+
+func TestRemovedPriorityFields_NestedTemplates(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		spec     string
+		expected []string
+	}{
+		{
+			name: "templateDefaults",
+			spec: `
+  templateDefaults:
+    priority: 0
+  templates:
+  - name: hello
+    container:
+      image: docker/whalesay`,
+			expected: []string{"spec.templateDefaults.priority"},
+		},
+		{
+			name: "inline DAG task",
+			spec: `
+  templates:
+  - name: main
+    dag:
+      tasks:
+      - name: a
+        inline:
+          priority: 0
+          container:
+            image: docker/whalesay`,
+			expected: []string{"spec.templates[main].dag.tasks[a].inline.priority"},
+		},
+		{
+			name: "inline step",
+			spec: `
+  templates:
+  - name: main
+    steps:
+    - - name: s0
+        template: other
+    - - name: s1
+        inline:
+          priority: 0
+          container:
+            image: docker/whalesay`,
+			expected: []string{"spec.templates[main].steps[1][s1].inline.priority"},
+		},
+		{
+			name: "inline template nested in an inline template",
+			spec: `
+  templates:
+  - name: main
+    dag:
+      tasks:
+      - name: outer
+        inline:
+          steps:
+          - - name: inner
+              inline:
+                priority: 0
+                container:
+                  image: docker/whalesay`,
+			expected: []string{"spec.templates[main].dag.tasks[outer].inline.steps[0][inner].inline.priority"},
+		},
+		{
+			name: "inline templates without priority",
+			spec: `
+  templates:
+  - name: main
+    dag:
+      tasks:
+      - name: a
+        inline:
+          container:
+            image: docker/whalesay`,
+			expected: nil,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			wf := "apiVersion: argoproj.io/v1alpha1\nkind: Workflow\nspec:\n  entrypoint: main" + tc.spec + "\n"
+			assert.Equal(t, tc.expected, removedPriorityFields([]byte(wf)))
+		})
+	}
+
+	assert.Equal(t,
+		[]string{
+			"spec.templateDefaults.priority",
+			"spec.templates[main].dag.tasks[a].inline.priority",
+			"spec.templates[stepped].steps[0][s].inline.priority",
+		},
+		removedPriorityFields([]byte(legacyNestedPriorityWorkflow)))
+}
+
 func TestValidateWorkflow_AcceptsPriorityClassNames(t *testing.T) {
 	wf, err := ValidateWorkflow([]byte(`apiVersion: argoproj.io/v1alpha1
 kind: Workflow
