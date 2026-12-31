@@ -21,6 +21,7 @@ import (
 
 	workflowapi "github.com/argoproj/argo-workflows/v3/pkg/apis/workflow/v1alpha1"
 	"github.com/argoproj/argo-workflows/v3/workflow/validate"
+	"github.com/golang/glog"
 	"github.com/kubeflow/pipelines/backend/src/apiserver/common"
 	"github.com/kubeflow/pipelines/backend/src/apiserver/model"
 	"github.com/kubeflow/pipelines/backend/src/common/util"
@@ -219,7 +220,15 @@ func ValidateWorkflow(template []byte) (*util.Workflow, error) {
 	if wf.Kind != argoK8sResource {
 		return nil, util.NewInvalidInputError("Unexpected resource type. Expected: %v. Received: %v", argoK8sResource, wf.Kind)
 	}
-	err = validate.ValidateWorkflow(nil, nil, &wf, validate.ValidateOpts{
+	if fields := removedPriorityFields(template); len(fields) > 0 {
+		glog.Warningf("Workflow %q sets %v, which Argo Workflows 3.7 removed; the field(s) are ignored. "+
+			"Use spec.podPriorityClassName / spec.templates[].priorityClassName with a Kubernetes PriorityClass instead",
+			wf.GetGenerateName()+wf.GetName(), fields)
+	}
+	// Validate a copy: Argo >= 3.7 lint validation mutates the workflow (it copies
+	// spec.podMetadata labels onto every template), which would otherwise persist a
+	// stale pipeline/runid label on templates of cloned or embedded workflows.
+	err = validate.ValidateWorkflow(nil, nil, wf.DeepCopy(), nil, validate.ValidateOpts{
 		Lint:                       true,
 		IgnoreEntrypoint:           true,
 		WorkflowTemplateValidation: false, // not used by kubeflow
@@ -235,4 +244,77 @@ func AddRuntimeMetadata(wf *workflowapi.Workflow) {
 	template.Metadata.Annotations = map[string]string{"sidecar.istio.io/inject": "false"}
 	template.Metadata.Labels = map[string]string{"pipelines.kubeflow.org/cache_enabled": "true"}
 	wf.Spec.Templates[0] = template
+}
+
+// legacyPriorityTemplate is the subset of an Argo template needed to find the
+// removed integer priority field, including in templates nested inline in DAG
+// tasks and steps (which can themselves nest further inline templates).
+type legacyPriorityTemplate struct {
+	Name     string `json:"name"`
+	Priority *int32 `json:"priority"`
+	DAG      *struct {
+		Tasks []legacyPriorityStep `json:"tasks"`
+	} `json:"dag"`
+	Steps [][]legacyPriorityStep `json:"steps"`
+}
+
+type legacyPriorityStep struct {
+	Name   string                  `json:"name"`
+	Inline *legacyPriorityTemplate `json:"inline"`
+}
+
+// removedPriorityFields returns the integer priority fields that Argo Workflows
+// 3.7 removed (spec.podPriority and the priority of any template: spec.templates[],
+// spec.templateDefaults and inline DAG task / step templates) and that are set
+// in the template; they are dropped when the workflow is parsed. Dropping them
+// is not rejected on purpose: the Argo 3.5 controller copied them into the
+// pod's integer spec.priority, which the Kubernetes Priority admission plugin
+// forbids unless it equals the priority computed from the PriorityClass. So a
+// workflow using them either failed to create pods or had them set to a value
+// with no effect, and ignoring them does not change any workflow that ran.
+func removedPriorityFields(template []byte) []string {
+	var raw struct {
+		Spec struct {
+			PodPriority      *int32                   `json:"podPriority"`
+			TemplateDefaults *legacyPriorityTemplate  `json:"templateDefaults"`
+			Templates        []legacyPriorityTemplate `json:"templates"`
+		} `json:"spec"`
+	}
+	if err := yaml.Unmarshal(template, &raw); err != nil {
+		return nil
+	}
+	var fields []string
+	if raw.Spec.PodPriority != nil {
+		fields = append(fields, "spec.podPriority")
+	}
+	if raw.Spec.TemplateDefaults != nil {
+		fields = raw.Spec.TemplateDefaults.appendPriorityFields(fields, "spec.templateDefaults")
+	}
+	for _, t := range raw.Spec.Templates {
+		fields = t.appendPriorityFields(fields, fmt.Sprintf("spec.templates[%s]", t.Name))
+	}
+	return fields
+}
+
+// appendPriorityFields appends the path of every priority field set on t or on
+// the templates nested inline in its DAG tasks and steps; path is t's own path.
+func (t *legacyPriorityTemplate) appendPriorityFields(fields []string, path string) []string {
+	if t.Priority != nil {
+		fields = append(fields, path+".priority")
+	}
+	if t.DAG != nil {
+		for _, task := range t.DAG.Tasks {
+			if task.Inline != nil {
+				fields = task.Inline.appendPriorityFields(fields, fmt.Sprintf("%s.dag.tasks[%s].inline", path, task.Name))
+			}
+		}
+	}
+	for i, parallel := range t.Steps {
+		for _, step := range parallel {
+			if step.Inline != nil {
+				fields = step.Inline.appendPriorityFields(fields, fmt.Sprintf("%s.steps[%d][%s].inline", path, i, step.Name))
+			}
+		}
+	}
+	return fields
 }

@@ -751,7 +751,9 @@ func (w *Workflow) IsV2Compatible() bool {
 }
 
 func (w *Workflow) Validate(lint, ignoreEntrypoint bool) error {
-	err := validate.ValidateWorkflow(nil, nil, w.Workflow, validate.ValidateOpts{
+	// Validate a copy: Argo >= 3.7 validation mutates the workflow (it copies
+	// spec.podMetadata labels onto every template).
+	err := validate.ValidateWorkflow(nil, nil, w.Workflow.DeepCopy(), nil, validate.ValidateOpts{
 		Lint:                       lint,
 		IgnoreEntrypoint:           ignoreEntrypoint,
 		WorkflowTemplateValidation: false, // not used by kubeflow

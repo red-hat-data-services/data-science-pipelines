@@ -21,6 +21,11 @@ func (FakePodClient) UpdateEphemeralContainers(context.Context, string, *corev1.
 	return nil, nil
 }
 
+func (FakePodClient) UpdateResize(context.Context, string, *corev1.Pod, v1.UpdateOptions) (*corev1.Pod, error) {
+	glog.Error("This fake method is not yet implemented.")
+	return nil, nil
+}
+
 func (FakePodClient) Create(context.Context, *corev1.Pod, v1.CreateOptions) (*corev1.Pod, error) {
 	glog.Error("This fake method is not yet implemented")
 	return nil, nil
